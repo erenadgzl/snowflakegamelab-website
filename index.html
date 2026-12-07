@@ -55,8 +55,8 @@ img,svg{display:block;max-width:100%}
 .scene svg{position:absolute;inset:0;width:100%;height:100%}
 #snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .hero>.wrap{width:100%}
-.copy{position:relative;z-index:3;padding-block:130px 230px;max-width:620px}
-.hero h1{font-size:clamp(44px,5.6vw,84px);margin-bottom:20px}
+.copy{position:relative;z-index:3;padding-block:130px 200px;max-width:min(620px,46vw)}
+.hero h1{font-size:clamp(44px,4.6vw,76px);margin-bottom:20px}
 .hero h1 span{display:block;color:var(--gold)}
 .lead{font-size:clamp(17px,1.6vw,20px);color:var(--ice);max-width:30em;margin:0 0 30px}
 .actions{display:flex;gap:12px;flex-wrap:wrap}
@@ -141,14 +141,16 @@ footer .social{display:flex;gap:18px;flex-wrap:wrap}
 footer .social a{text-underline-offset:4px}
 footer .mail{color:var(--gold)}
 
+@media (max-width:1024px){
+  .hero{display:flex;flex-direction:column;align-items:stretch;min-height:0}
+  .hero>.wrap{order:-1}
+  .copy{padding-block:120px 8px;max-width:640px}
+  .scene{position:relative;height:clamp(320px,70vw,520px)}
+}
 @media (max-width:900px){
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:760px){
-  .hero{display:flex;flex-direction:column;align-items:stretch;min-height:0}
-  .hero>.wrap{order:-1}
-  .copy{padding-block:120px 8px}
-  .scene{position:relative;height:clamp(320px,92vw,440px)}
   .top nav a.opt{display:none}
   .top nav a{padding:8px 10px;font-size:15px}
   .about .wrap,.contact .wrap{grid-template-columns:minmax(0,1fr)}
@@ -212,14 +214,14 @@ footer .mail{color:var(--gold)}
     <div class="scene" role="img" aria-label="Four small players on a snowy hill at night pull ropes to lift a giant glowing snowflake together">
       <svg id="scene" viewBox="0 0 1400 800" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
         <defs>
-          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A1630"/><stop offset="1" stop-color="#1E4B8F"/></linearGradient>
+          <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="800"><stop offset="0" stop-color="#0A1630"/><stop offset="1" stop-color="#1E4B8F"/></linearGradient>
           <radialGradient id="glow"><stop offset="0" stop-color="#FFC94A" stop-opacity=".45"/><stop offset=".45" stop-color="#9FC3EA" stop-opacity=".18"/><stop offset="1" stop-color="#9FC3EA" stop-opacity="0"/></radialGradient>
           <symbol id="pine" viewBox="-30 -90 60 90"><path d="M0-90L22-48H12L28-18H14L30 0H-30L-14-18H-28L-12-48H-22Z" fill="#132C5A"/><path d="M0-90L8-74L0-70L-8-74Z" fill="#EAF6FF"/></symbol>
         </defs>
-        <rect width="1400" height="800" fill="url(#sky)"/>
+        <rect x="-1200" y="-900" width="3800" height="1800" fill="url(#sky)"/>
         <g id="stars"></g>
         <circle cx="900" cy="300" r="330" fill="url(#glow)"/>
-        <path d="M0 560C250 500 450 545 700 515S1150 470 1400 520V800H0Z" fill="#17356A"/>
+        <path d="M-1200 545C-700 500 -300 575 0 560C250 500 450 545 700 515S1150 470 1400 520S2000 565 2600 530V900H-1200Z" fill="#17356A"/>
         <g id="pines"></g>
         <g transform="translate(1210 560)">
           <rect x="-46" y="-56" width="92" height="56" fill="#0F2350"/>
@@ -229,9 +231,9 @@ footer .mail{color:var(--gold)}
           <circle class="smoke" cx="29" cy="-112" r="9" fill="#9FC3EA" opacity=".6"/>
           <circle class="smoke" cx="29" cy="-112" r="9" fill="#9FC3EA" opacity=".6" style="animation-delay:-3s"/>
         </g>
-        <path d="M0 640C300 590 520 625 760 600S1200 570 1400 610V800H0Z" fill="#2C5FA3"/>
-        <path d="M0 712C260 684 520 676 760 664S1180 656 1400 684V800H0Z" fill="#EAF6FF"/>
-        <path d="M0 740C300 716 560 708 800 700S1200 700 1400 716V800H0Z" fill="#D2E5F8"/>
+        <path d="M-1200 625C-600 595 -250 655 0 640C300 590 520 625 760 600S1200 570 1400 610S2000 655 2600 620V900H-1200Z" fill="#2C5FA3"/>
+        <path d="M-1200 700C-600 690 -250 722 0 712C260 684 520 676 760 664S1180 656 1400 684S2000 712 2600 700V900H-1200Z" fill="#EAF6FF"/>
+        <path d="M-1200 730C-600 722 -250 746 0 740C300 716 560 708 800 700S1200 700 1400 716S2000 738 2600 726V900H-1200Z" fill="#D2E5F8"/>
         <g id="ropes" fill="none" stroke="#EAF6FF" stroke-width="3" stroke-linecap="round" opacity=".85"></g>
         <use class="flake-big" href="#flake" x="790" y="190" width="220" height="220"/>
         <g id="kids"></g>
@@ -370,14 +372,14 @@ footer .mail{color:var(--gold)}
 
   // stars
   const stars = document.getElementById('stars');
-  stars.innerHTML = Array.from({length: 80}, (_, i) => {
-    const x = rnd() * 1400, y = rnd() * 470, r = 0.8 + rnd() * 1.8;
+  stars.innerHTML = Array.from({length: 220}, (_, i) => {
+    const x = -1200 + rnd() * 3800, y = -700 + rnd() * 1170, r = 0.8 + rnd() * 1.8;
     const tw = i % 6 === 0 ? ` class="tw" style="animation-delay:${(-rnd() * 3).toFixed(2)}s"` : '';
     return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#EAF6FF" opacity="${(0.35 + rnd() * 0.6).toFixed(2)}"${tw}/>`;
   }).join('');
 
   // pines on the far hill
-  document.getElementById('pines').innerHTML = [[60,548,1],[130,538,.8],[330,536,1.1],[420,544,.8],[1080,520,.9],[1320,532,1.1],[1370,540,.8]]
+  document.getElementById('pines').innerHTML = [[-900,530,1],[-820,522,.8],[-520,548,1.1],[-300,560,.9],[60,548,1],[130,538,.8],[330,536,1.1],[420,544,.8],[1080,520,.9],[1320,532,1.1],[1370,540,.8],[1650,545,1],[1720,552,.8],[2050,548,1.1],[2140,540,.9],[2400,538,1]]
     .map(([x, y, s]) => `<use href="#pine" x="${x - 30 * s}" y="${y - 90 * s}" width="${60 * s}" height="${90 * s}"/>`).join('');
 
   // four players pulling ropes towards the flake (centre 900,300; rim radius ~95)
@@ -405,15 +407,26 @@ footer .mail{color:var(--gold)}
   document.getElementById('ropes').innerHTML = ropes;
   document.getElementById('kids').innerHTML = bodies;
 
-  // phone: frame the players and flake instead of the empty sky
-  const scene = document.getElementById('scene');
+  // framing: on wide screens the players sit right of the copy; when stacked they are centred
+  const scene = document.getElementById("scene"), hero = document.querySelector(".hero"), copy = document.querySelector(".copy");
+  scene.setAttribute("preserveAspectRatio", "xMinYMin meet");
   const frame = () => {
-    const w = innerWidth, mode = w <= 520 ? 0 : w <= 760 ? 1 : 2;
-    scene.setAttribute('viewBox', ['560 150 720 650', '380 150 1040 620', '0 0 1400 800'][mode]);
-    scene.setAttribute('preserveAspectRatio', ['xMidYMax slice', 'xMidYMid slice', 'xMaxYMax slice'][mode]);
+    const box = scene.getBoundingClientRect(), W = box.width, H = box.height;
+    if (!W || !H) return;
+    let s, x0;
+    if (innerWidth <= 1024) {
+      s = Math.min(H / 640, W / 700);
+      x0 = 905 - W / s / 2;
+    } else {
+      const R = copy.getBoundingClientRect().right - box.left + 40;
+      s = Math.max(0.55, Math.min(H / 720, (W - R - 24) / 620));
+      x0 = 590 - R / s;
+    }
+    const vw = W / s, vh = H / s;
+    scene.setAttribute("viewBox", [x0, 800 - vh, vw, vh].map(v => v.toFixed(1)).join(" "));
   };
   frame();
-  addEventListener('resize', frame);
+  new ResizeObserver(frame).observe(scene);
 
   // falling snow
   const cv = document.getElementById('snow'), ctx = cv.getContext('2d');
