@@ -69,12 +69,8 @@ img,svg{display:block;max-width:100%}
 .btn.ghost{border-color:rgba(234,246,255,.6);color:var(--snow)}
 .btn.ghost:hover{background:rgba(234,246,255,.1)}
 .btn.dark{background:var(--night);color:var(--snow);box-shadow:0 4px 0 #000}
-.kid{animation:bob 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
-.flake-big{animation:sway 7s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
 .tw{animation:tw 3s ease-in-out infinite}
 .smoke{animation:rise 6s ease-out infinite;transform-box:fill-box}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(-1.5deg)}}
-@keyframes sway{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-14px) rotate(4deg)}}
 @keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
 @keyframes rise{0%{transform:translateY(0) scale(.6);opacity:.7}100%{transform:translateY(-70px) scale(1.4);opacity:0}}
 
@@ -235,7 +231,7 @@ footer .mail{color:var(--gold)}
         <path d="M-1200 700C-600 690 -250 722 0 712C260 684 520 676 760 664S1180 656 1400 684S2000 712 2600 700V900H-1200Z" fill="#EAF6FF"/>
         <path d="M-1200 730C-600 722 -250 746 0 740C300 716 560 708 800 700S1200 700 1400 716S2000 738 2600 726V900H-1200Z" fill="#D2E5F8"/>
         <g id="ropes" fill="none" stroke="#EAF6FF" stroke-width="3" stroke-linecap="round" opacity=".85"></g>
-        <use class="flake-big" href="#flake" x="790" y="190" width="220" height="220"/>
+        <use id="bigflake" href="#flake" x="790" y="190" width="220" height="220"/>
         <g id="kids"></g>
       </svg>
     </div>
@@ -386,13 +382,14 @@ footer .mail{color:var(--gold)}
   const kids = [[640, 676, '#FFC94A'], [760, 668, '#FF6B6B'], [1040, 670, '#59D3B4'], [1160, 680, '#9FC3EA']];
   const cx = 900, cy = 300;
   let ropes = '', bodies = '';
+  const rigs = kids.map(([x, y], i) => {
+    const dir = x < cx ? 1 : -1, hx = x + dir * 30, hy = y - 112;
+    return {hx, hy, a: Math.atan2(hy - cy, hx - cx), ph: i * 0.55};
+  });
   kids.forEach(([x, y, c], i) => {
     const dir = x < cx ? 1 : -1;
-    const hx = x + dir * 30, hy = y - 112;
-    const a = Math.atan2(hy - cy, hx - cx), rx = cx + Math.cos(a) * 95, ry = cy + Math.sin(a) * 95;
-    const mx = (hx + rx) / 2, my = (hy + ry) / 2 + 24;
-    ropes += `<path d="M${hx} ${hy}Q${mx} ${my} ${rx.toFixed(1)} ${ry.toFixed(1)}"/>`;
-    bodies += `<g class="kid" style="animation-delay:${-i * 0.55}s"><g transform="translate(${x} ${y}) scale(${dir} 1)">
+    ropes += `<path/>`;
+    bodies += `<g class="kid-rig"><g transform="translate(${x} ${y}) scale(${dir} 1)">
       <ellipse cx="0" cy="4" rx="34" ry="7" fill="#9FC3EA" opacity=".5"/>
       <path d="M-10 0V-30M12 0V-30" stroke="#0A1630" stroke-width="7" stroke-linecap="round"/>
       <rect x="-27" y="-82" width="54" height="58" rx="22" fill="${c}" stroke="#0A1630" stroke-width="4"/>
@@ -406,6 +403,26 @@ footer .mail{color:var(--gold)}
   });
   document.getElementById('ropes').innerHTML = ropes;
   document.getElementById('kids').innerHTML = bodies;
+
+  // one clock drives the flake, the players and the ropes, so rope ends stay on the hands and the rim
+  const flakeEl = document.getElementById('bigflake');
+  const ropeEls = [...document.querySelectorAll('#ropes path')];
+  const kidEls = [...document.querySelectorAll('#kids .kid-rig')];
+  const TAU = Math.PI * 2;
+  const pose = (t) => {
+    const f = Math.cos(TAU * t / 7);
+    const fy = -7 * (1 - f), rot = -4 * f * Math.PI / 180;
+    flakeEl.setAttribute('transform', `translate(0 ${fy.toFixed(2)}) rotate(${(rot * 180 / Math.PI).toFixed(2)} ${cx} ${cy})`);
+    rigs.forEach((r, i) => {
+      const ky = -3 * (1 - Math.cos(TAU * (t + r.ph) / 2.6));
+      kidEls[i].setAttribute('transform', `translate(0 ${ky.toFixed(2)})`);
+      const hx = r.hx, hy = r.hy + ky;
+      const rx = cx + Math.cos(r.a + rot) * 95, ry = cy + fy + Math.sin(r.a + rot) * 95;
+      const mx = (hx + rx) / 2, my = (hy + ry) / 2 + 24;
+      ropeEls[i].setAttribute('d', `M${hx} ${hy.toFixed(2)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${rx.toFixed(2)} ${ry.toFixed(2)}`);
+    });
+  };
+  pose(0);
 
   // framing: on wide screens the players sit right of the copy; when stacked they are centred
   const scene = document.getElementById("scene"), hero = document.querySelector(".hero"), copy = document.querySelector(".copy");
@@ -460,7 +477,7 @@ footer .mail{color:var(--gold)}
   const io = new IntersectionObserver(([e]) => { on = e.isIntersecting; });
   io.observe(cv);
   if (!reduce) {
-    const loop = () => { if (on && !document.hidden) draw(true); requestAnimationFrame(loop); };
+    const loop = (ms) => { if (on && !document.hidden) { draw(true); pose(ms / 1000); } requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
   }
 
